@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Athenæum · Pages</title>
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { margin:0; padding:48px; background:#F6F4EF; font-family:'Geist',system-ui,sans-serif; color:#1A1714; }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  h1 { font-family:'Geist',sans-serif; font-weight:700; font-size:40px; letter-spacing:-0.025em; margin:0 0 8px; }
+  p.lead { color:#7A746B; font-size:15px; margin:0 0 32px; line-height:1.5; }
+  .grid { display:grid; grid-template-columns: repeat(2, 1fr); gap:14px; }
+  .card { display:block; padding:18px 20px; background:#FBFAF6; border:1px solid #E3DFD6; border-radius:12px; text-decoration:none; color:inherit; transition: border-color .18s, transform .18s; }
+  .card:hover { border-color:#1A1714; transform: translateY(-2px); }
+  .eyebrow { font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:#7A746B; font-weight:600; }
+  .ttl { font-size:18px; font-weight:600; letter-spacing:-0.01em; margin-top:6px; }
+  .sub { font-size:13px; color:#7A746B; margin-top:4px; font-family:'Geist Mono',monospace; }
+  h2 { font-size:13px; letter-spacing:0.12em; text-transform:uppercase; color:#7A746B; font-weight:600; margin:36px 0 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Athenæum · Screens</h1>
+  <p class="lead">Each screen mounts as a standalone page. Open one in a new tab to convert it to a React route.</p>
+
+  <h2>Authentication</h2>
+  <div class="grid">
+    <a class="card" href="member-signin.html"><div class="eyebrow">Member</div><div class="ttl">Sign in / Register</div><div class="sub">/auth/member · 1440×900</div></a>
+    <a class="card" href="member-signin-mobile.html"><div class="eyebrow">Member · Mobile</div><div class="ttl">Sign in / Register</div><div class="sub">/auth/member · 402×874</div></a>
+    <a class="card" href="staff-signin.html"><div class="eyebrow">Staff</div><div class="ttl">Staff sign-in (3-step)</div><div class="sub">/auth/staff · 1440×900</div></a>
+    <a class="card" href="staff-signin-mobile.html"><div class="eyebrow">Staff · Mobile</div><div class="ttl">Staff sign-in</div><div class="sub">/auth/staff · 402×874</div></a>
+  </div>
+
+  <h2>Member experience</h2>
+  <div class="grid">
+    <a class="card" href="member-portal.html"><div class="eyebrow">Desktop</div><div class="ttl">Member portal</div><div class="sub">/app · Browse · Book · Shelf · Fines · History · Notifications</div></a>
+    <a class="card" href="member-mobile.html"><div class="eyebrow">iPhone</div><div class="ttl">Mobile member</div><div class="sub">/m · Discover · Shelf · Search · Ask · Account</div></a>
+  </div>
+
+  <h2>Librarian experience</h2>
+  <div class="grid">
+    <a class="card" href="librarian-dashboard.html"><div class="eyebrow">Desktop</div><div class="ttl">Librarian dashboard</div><div class="sub">/staff · Overview · Circulation · Holds · Overdue</div></a>
+    <a class="card" href="librarian-mobile.html"><div class="eyebrow">iPhone</div><div class="ttl">Mobile librarian</div><div class="sub">/staff/m · Scan · Return · Holds · Member</div></a>
+  </div>
+</div>
+</body>
+</html>

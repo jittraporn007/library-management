@@ -1,0 +1,458 @@
+/* ─────────────────────────────────────────────────────────────
+   Athenæum — Editorial / Linear hybrid
+   Instrument Serif (display, italic) + Geist (sans) + Geist Mono
+   ───────────────────────────────────────────────────────────── */
+
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap');
+
+:root {
+  /* Surfaces — warm off-white paper */
+  --paper: #F6F4EF;         /* canvas background, slightly creamy */
+  --surface: #FBFAF6;       /* primary surface */
+  --card: #FFFFFF;          /* card / panel */
+  --inset: #EFECE4;         /* hover row / inset */
+  --tint: #EFECE4;          /* tint blocks */
+
+  /* Ink — warm near-black, layered grays */
+  --ink: #1A1714;           /* primary text */
+  --ink-2: #4A453E;         /* secondary text */
+  --ink-3: #7A746B;         /* tertiary, captions */
+  --ink-4: #ABA59A;         /* placeholder / hint */
+
+  /* Lines — warm hairlines */
+  --line: #E3DFD6;          /* hairline */
+  --line-strong: #D0CBC0;   /* stronger divider */
+
+  /* Brand accent — Linear-style violet (configurable via Tweaks) */
+  --stamp: #5E6AD2;         /* primary accent — also the "stamp" red token */
+  --stamp-tint: #EEF0FB;
+  --forest: #15803D;        /* success / ready */
+  --forest-tint: #DCFCE7;
+  --amber: #B45309;         /* warning / borrowed */
+  --amber-tint: #FEF3C7;
+  --moss: #16A34A;          /* available / on-time */
+  --moss-tint: #DCFCE7;
+  --plum: #7C3AED;          /* reserved */
+  --plum-tint: #EDE9FE;
+
+  /* Feature surfaces — stable dark blocks, used for hero/promos */
+  --feature-bg: #09090B;
+  --feature-fg: #FAFAFA;
+  --feature-sub: #71717A;
+  --feature-line: rgba(255,255,255,.08);
+
+  /* Type — single sans family (kept --display alias for compatibility) */
+  --display: 'Geist', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --sans: 'Geist', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 120ms;
+  --dur-base: 220ms;
+  --dur-slow: 420ms;
+
+  /* Shape — slightly tighter, modern */
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-xl: 12px;
+
+  /* Shadow — softer, more layered */
+  --shadow-1: 0 1px 2px rgba(0,0,0,.04);
+  --shadow-2: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px -8px rgba(0,0,0,.08);
+  --shadow-lift: 0 24px 60px -24px rgba(0,0,0,.18);
+}
+
+/* Dark theme overrides — Vercel-dark style for the alternate */
+.theme-dark {
+  --paper: #0A0A0A;
+  --surface: #111111;
+  --card: #141414;
+  --inset: #1C1C1F;
+  --tint: #1C1C1F;
+
+  --ink: #FAFAFA;
+  --ink-2: #D4D4D8;
+  --ink-3: #A1A1AA;
+  --ink-4: #71717A;
+
+  --line: #27272A;
+  --line-strong: #3F3F46;
+
+  --stamp: #818CF8;
+  --stamp-tint: #1E1B4B;
+  --forest: #4ADE80;
+  --forest-tint: #052e16;
+  --amber: #FBBF24;
+  --amber-tint: #292524;
+  --moss: #4ADE80;
+  --moss-tint: #052e16;
+  --plum: #A78BFA;
+  --plum-tint: #2E1065;
+
+  --feature-bg: #FAFAFA;
+  --feature-fg: #09090B;
+  --feature-sub: #71717A;
+  --feature-line: rgba(0,0,0,.08);
+}
+
+/* Reset for embedded artboards */
+.athenaeum {
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--surface);
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition:
+    background-color var(--dur-slow) var(--ease-out),
+    color var(--dur-slow) var(--ease-out),
+    border-color var(--dur-slow) var(--ease-out);
+}
+
+/* Smooth motion defaults — anything that has a transitionable role */
+.athenaeum button,
+.athenaeum a,
+.athenaeum .pill,
+.athenaeum [role="button"],
+.athenaeum input,
+.athenaeum textarea,
+.athenaeum select {
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out),
+    opacity var(--dur-base) var(--ease-out);
+}
+
+/* Subtle hover lift on inline interactive controls */
+.athenaeum button:not(:disabled):hover,
+.athenaeum a:hover { filter: brightness(0.98); }
+.athenaeum button:not(:disabled):active { transform: translateY(0.5px) scale(0.997); }
+
+/* Card-level lift — opt in via .lift */
+.athenaeum .lift {
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
+}
+.athenaeum .lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+.athenaeum *,
+.athenaeum *::before,
+.athenaeum *::after { box-sizing: border-box; }
+
+.athenaeum button { font-family: inherit; color: inherit; }
+
+/* Type helpers — sans hierarchy, no italic */
+.display { font-family: var(--display); font-weight: 600; letter-spacing: -0.025em; line-height: 1.08; }
+.display-i { font-family: var(--display); font-style: normal; font-weight: 500; letter-spacing: -0.02em; }
+.mono { font-family: var(--mono); font-feature-settings: 'tnum'; letter-spacing: -0.02em; }
+.eyebrow {
+  font-family: var(--sans); font-weight: 500;
+  font-size: 11px; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+.num { font-variant-numeric: tabular-nums; }
+
+/* Brand wordmark */
+.wordmark {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+/* Scrollbar hide */
+.athenaeum-scroll::-webkit-scrollbar { display: none; }
+.athenaeum-scroll { scrollbar-width: none; }
+
+/* Paper texture — disabled in minimal theme */
+.paper-texture { background-image: none; }
+
+/* Status pills */
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11.5px; font-weight: 500;
+  padding: 2px 8px; border-radius: 6px;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.pill-dot { width: 6px; height: 6px; border-radius: 999px; }
+
+/* Reusable focus */
+.athenaeum *:focus-visible {
+  outline: 2px solid var(--stamp);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Mobile touch — tactile :active press, screen-swap animation
+   ───────────────────────────────────────────────────────────── */
+
+.mobile-touch button,
+.mobile-touch [role="button"] {
+  transition:
+    transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 200ms var(--ease-out),
+    border-color 200ms var(--ease-out),
+    opacity 200ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.mobile-touch button:active:not(:disabled),
+.mobile-touch [role="button"]:active {
+  transform: scale(0.965);
+  opacity: 0.92;
+}
+
+@keyframes screenIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.mobile-screen { animation: screenIn 280ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* Subtle scale on tap-able cards inside mobile (book cards, list rows) */
+.mobile-touch .tap-row,
+.mobile-touch .tap-card {
+  transition: transform 140ms cubic-bezier(0.16,1,0.3,1), background-color 180ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.mobile-touch .tap-row:active,
+.mobile-touch .tap-card:active {
+  transform: scale(0.985);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Skeleton loader — shimmer over a tinted block
+   ───────────────────────────────────────────────────────────── */
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--inset);
+  border-radius: var(--r-md);
+  isolation: isolate;
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: shimmer 1.6s var(--ease-in-out) infinite;
+}
+.theme-dark .skeleton::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.06) 50%,
+    transparent 100%
+  );
+}
+
+@keyframes shimmer {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* Sized helpers */
+.skeleton-text { height: 0.85em; border-radius: 999px; }
+.skeleton-line { height: 12px; border-radius: 999px; }
+.skeleton-thumb { aspect-ratio: 3 / 4; border-radius: var(--r-md); }
+.skeleton-pill { height: 22px; border-radius: 999px; width: 88px; }
+.skeleton-block { border-radius: var(--r-lg); }
+
+/* ─────────────────────────────────────────────────────────────
+   Entrance motion — staggered fade/translate
+   ───────────────────────────────────────────────────────────── */
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes savedPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.35; transform: scale(0.7); }
+}
+@keyframes sheetIn {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+
+.fade-up { animation: fadeUp var(--dur-slow) var(--ease-out) both; }
+.fade-in { animation: fadeIn var(--dur-slow) var(--ease-out) both; }
+.pill-in { animation: pillIn var(--dur-base) var(--ease-out) both; }
+.pulse-dot { animation: pulseDot 1.4s ease-in-out infinite; }
+
+/* Stagger utility — applies an incremental delay to direct children */
+.stagger > * { animation: fadeUp var(--dur-slow) var(--ease-out) both; }
+.stagger > *:nth-child(1) { animation-delay: 40ms; }
+.stagger > *:nth-child(2) { animation-delay: 90ms; }
+.stagger > *:nth-child(3) { animation-delay: 140ms; }
+.stagger > *:nth-child(4) { animation-delay: 190ms; }
+.stagger > *:nth-child(5) { animation-delay: 240ms; }
+.stagger > *:nth-child(6) { animation-delay: 290ms; }
+.stagger > *:nth-child(7) { animation-delay: 340ms; }
+.stagger > *:nth-child(8) { animation-delay: 390ms; }
+.stagger > *:nth-child(9) { animation-delay: 440ms; }
+.stagger > *:nth-child(10){ animation-delay: 490ms; }
+
+/* ─────────────────────────────────────────────────────────────
+   Sidebar — collapsible nav frame
+   ───────────────────────────────────────────────────────────── */
+
+.sidenav {
+  display: flex; flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: width 320ms var(--ease-out);
+}
+.sidenav__brand,
+.sidenav__group,
+.sidenav__footer { transition: padding 280ms var(--ease-out); }
+
+/* Nav item button */
+.nav-item {
+  position: relative;
+  display: flex; align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0; background: transparent;
+  border-radius: 8px;
+  color: var(--ink-2);
+  font: 500 13.5px/1.2 var(--sans);
+  letter-spacing: -0.005em;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 200ms var(--ease-out),
+    color 200ms var(--ease-out),
+    padding 280ms var(--ease-out);
+}
+.nav-item__icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px;
+  flex-shrink: 0;
+  color: currentColor;
+  transition: transform 240ms var(--ease-out);
+}
+.nav-item__icon svg { display: block; width: 20px; height: 20px; }
+.nav-item.is-collapsed .nav-item__icon { transform: translateX(0); }
+.nav-item.is-collapsed:hover .nav-item__icon { transform: translateX(0); }
+.nav-item__label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  opacity: 1;
+  transition: opacity 180ms var(--ease-out);
+}
+.nav-item__badge {
+  font: 500 11px var(--mono);
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--inset);
+  color: var(--ink-2);
+  transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out), opacity 180ms var(--ease-out);
+}
+.nav-item__badge.is-stamp { background: var(--stamp-tint); color: var(--stamp); }
+
+/* Hover indicator — left rail */
+.nav-item::before {
+  content: '';
+  position: absolute; left: 2px; top: 50%;
+  width: 3px; height: 0;
+  border-radius: 2px;
+  background: var(--stamp);
+  transform: translateY(-50%);
+  opacity: 0;
+  transition: height 240ms var(--ease-out), opacity 200ms var(--ease-out);
+}
+.nav-item:hover { background: var(--inset); color: var(--ink); }
+.nav-item:hover .nav-item__icon { transform: translateX(1px); }
+.nav-item:hover::before { height: 16px; opacity: 0.6; }
+
+.nav-item.is-active {
+  background: var(--ink);
+  color: var(--paper);
+}
+.nav-item.is-active::before { opacity: 0; height: 0; }
+.nav-item.is-active .nav-item__badge {
+  background: rgba(255,255,255,.15);
+  color: var(--paper);
+}
+
+/* Dark nav (librarian) */
+.nav-item--dark { color: #B8B0A0; }
+.nav-item--dark:hover { background: rgba(255,255,255,.06); color: #FFFFFF; }
+.nav-item--dark .nav-item__badge { background: rgba(255,255,255,.10); color: var(--paper); }
+.nav-item--dark.is-active { background: rgba(255,255,255,.10); color: #FFFFFF; }
+.nav-item--dark.is-active .nav-item__badge { background: rgba(255,255,255,.18); }
+.nav-item--dark.is-active::before { opacity: 0; height: 0; }
+
+/* Collapsed mode — icon-only */
+.nav-item.is-collapsed {
+  padding: 10px 0;
+  justify-content: center;
+  gap: 0;
+  width: 44px;
+  margin: 0 auto;
+}
+.nav-item.is-collapsed .nav-item__label,
+.nav-item.is-collapsed .nav-item__badge { display: none; }
+.nav-item.is-collapsed::before { left: -8px; }
+
+/* Generic hover lift for nav-bound cards */
+.athenaeum .book-card {
+  transition:
+    transform 260ms var(--ease-out),
+    box-shadow 260ms var(--ease-out),
+    border-color 200ms var(--ease-out);
+}
+.athenaeum .book-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-2);
+}
+.athenaeum .book-card img,
+.athenaeum .book-card .cover {
+  transition: transform 320ms var(--ease-out);
+}
+.athenaeum .book-card:hover img,
+.athenaeum .book-card:hover .cover {
+  transform: scale(1.02);
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

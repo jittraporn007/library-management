@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Athenæum · Library Management UI</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: #F6F4EF;
+    font-family: 'Geist', -apple-system, system-ui, sans-serif;
+    color: #1A1714;
+  }
+  #root { height: 100vh; }
+
+  /* Initial app-shell fade-in once React mounts */
+  .app-root { animation: appIn 520ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  @keyframes appIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Pre-mount splash — shimmer block in the center so first paint isn't empty */
+  .boot {
+    position: fixed; inset: 0; display: grid; place-items: center;
+    pointer-events: none; opacity: 1; transition: opacity 320ms ease;
+  }
+  .boot.hidden { opacity: 0; }
+  .boot-mark {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 28px;
+    color: #1A1714;
+    letter-spacing: -0.01em;
+    opacity: 0.55;
+    animation: bootPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes bootPulse {
+    0%, 100% { opacity: 0.35; }
+    50%      { opacity: 0.85; }
+  }
+</style>
+</head>
+<body>
+<div class="boot" id="boot"><span class="boot-mark">Athenæum</span></div>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<!-- Shared -->
+<script type="text/babel" src="data.jsx"></script>
+<script type="text/babel" src="motion.jsx"></script>
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="ai-panel.jsx"></script>
+
+<!-- Desktop -->
+<script type="text/babel" src="member-auth.jsx"></script>
+<script type="text/babel" src="staff-auth.jsx"></script>
+<script type="text/babel" src="member-portal.jsx"></script>
+<script type="text/babel" src="librarian-shell.jsx"></script>
+<script type="text/babel" src="librarian-overview.jsx"></script>
+<script type="text/babel" src="librarian-catalog.jsx"></script>
+<script type="text/babel" src="librarian-holds.jsx"></script>
+
+<!-- Mobile -->
+<script type="text/babel" src="mobile-member.jsx"></script>
+<script type="text/babel" src="mobile-librarian.jsx"></script>
+
+<script type="text/babel" data-presets="env,react">
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "theme": "light",
+  "accent": "#5E6AD2",
+  "density": "comfy",
+  "aiPanel": true,
+  "librarianDark": false,
+  "skeletons": true
+}/*EDITMODE-END*/;
+
+const ACCENTS = ['#5E6AD2', '#0A0A0A', '#15803D', '#DC2626', '#EA580C'];
+
+/* ─── Skeleton wrapper ──────────────────────────────────────
+   Shows a tasteful shimmer placeholder for each artboard,
+   then crossfades the real content in. Reveal staggers per
+   artboard so the page feels alive on first load. */
+function SkeletonReveal({ delay = 0, variant = 'desktop', children, enabled = true }) {
+  const [ready, setReady] = React.useState(!enabled);
+  React.useEffect(() => {
+    if (!enabled) { setReady(true); return; }
+    const t = setTimeout(() => setReady(true), 700 + delay);
+    return () => clearTimeout(t);
+  }, [enabled, delay]);
+
+  return (
+    <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+      {/* Real content — kept mounted, faded in */}
+      <div
+        className="athenaeum"
+        style={{
+          position: 'absolute', inset: 0,
+          opacity: ready ? 1 : 0,
+          transform: ready ? 'translateY(0)' : 'translateY(4px)',
+          transition: 'opacity 420ms cubic-bezier(0.16,1,0.3,1), transform 420ms cubic-bezier(0.16,1,0.3,1)',
+          pointerEvents: ready ? 'auto' : 'none',
+        }}
+      >
+        {children}
+      </div>
+      {/* Skeleton overlay */}
+      {!ready && (
+        <div
+          className="athenaeum"
+          style={{
+            position: 'absolute', inset: 0,
+            background: 'var(--surface)',
+            padding: variant === 'mobile' ? 18 : 28,
+            display: 'flex', flexDirection: 'column', gap: 18,
+            opacity: ready ? 0 : 1,
+            transition: 'opacity 320ms ease',
+          }}
+        >
+          {variant === 'mobile' ? <MobileSkeleton/> : <DesktopSkeleton/>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DesktopSkeleton() {
+  return (
+    <>
+      {/* Top bar */}
+      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between' }}>
+        <div style={{ display:'flex', gap:14, alignItems:'center' }}>
+          <div className="skeleton" style={{ width:108, height:22 }}/>
+          <div className="skeleton skeleton-pill" style={{ width:64 }}/>
+          <div className="skeleton skeleton-pill" style={{ width:54 }}/>
+          <div className="skeleton skeleton-pill" style={{ width:72 }}/>
+        </div>
+        <div style={{ display:'flex', gap:10 }}>
+          <div className="skeleton" style={{ width:240, height:34, borderRadius:8 }}/>
+          <div className="skeleton" style={{ width:34, height:34, borderRadius:8 }}/>
+          <div className="skeleton" style={{ width:34, height:34, borderRadius:999 }}/>
+        </div>
+      </div>
+      {/* Hero band */}
+      <div className="skeleton skeleton-block" style={{ height:180 }}/>
+      {/* Section title */}
+      <div style={{ display:'flex', alignItems:'baseline', justifyContent:'space-between', marginTop:6 }}>
+        <div className="skeleton skeleton-text" style={{ width:220, height:26 }}/>
+        <div className="skeleton skeleton-text" style={{ width:80, height:14 }}/>
+      </div>
+      {/* Card grid */}
+      <div style={{
+        display:'grid',
+        gridTemplateColumns:'repeat(5, 1fr)',
+        gap:18,
+      }}>
+        {Array.from({length:5}).map((_,i)=>(
+          <div key={i} style={{ display:'flex', flexDirection:'column', gap:8 }}>
+            <div className="skeleton skeleton-thumb"/>
+            <div className="skeleton skeleton-text" style={{ width:'85%' }}/>
+            <div className="skeleton skeleton-text" style={{ width:'55%', height:10 }}/>
+          </div>
+        ))}
+      </div>
+      <div style={{
+        display:'grid',
+        gridTemplateColumns:'2fr 1fr',
+        gap:18, marginTop:8,
+      }}>
+        <div className="skeleton skeleton-block" style={{ height:160 }}/>
+        <div className="skeleton skeleton-block" style={{ height:160 }}/>
+      </div>
+    </>
+  );
+}
+
+function MobileSkeleton() {
+  return (
+    <>
+      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginTop:36 }}>
+        <div className="skeleton" style={{ width:88, height:18 }}/>
+        <div className="skeleton" style={{ width:28, height:28, borderRadius:999 }}/>
+      </div>
+      <div className="skeleton" style={{ height:38, borderRadius:10, marginTop:4 }}/>
+      <div className="skeleton skeleton-text" style={{ width:'60%', height:22 }}/>
+      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12 }}>
+        {Array.from({length:4}).map((_,i)=>(
+          <div key={i} style={{ display:'flex', flexDirection:'column', gap:6 }}>
+            <div className="skeleton skeleton-thumb"/>
+            <div className="skeleton skeleton-text" style={{ width:'80%' }}/>
+            <div className="skeleton skeleton-text" style={{ width:'50%', height:9 }}/>
+          </div>
+        ))}
+      </div>
+      <div className="skeleton skeleton-block" style={{ height:84 }}/>
+    </>
+  );
+}
+
+function App() {
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const [replayKey, setReplayKey] = React.useState(0);
+  const replay = () => setReplayKey(k => k + 1);
+
+  // Dismiss the pre-mount splash after first paint
+  React.useEffect(() => {
+    const boot = document.getElementById('boot');
+    if (!boot) return;
+    const id = requestAnimationFrame(() => {
+      boot.classList.add('hidden');
+      setTimeout(() => boot.remove(), 600);
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  // Apply theme + accent to the root canvas wrapper via CSS variable override
+  const rootStyle = {
+    '--stamp': t.accent,
+    '--stamp-tint': t.accent + '22',
+    height: '100vh',
+  };
+
+  return (
+    <div
+      className={'app-root ' + (t.theme === 'dark' ? 'theme-dark' : '')}
+      style={rootStyle}
+      data-density={t.density}
+    >
+      <DesignCanvas>
+        <DCSection
+          id="auth"
+          title="Sign in & onboarding"
+          subtitle="Members · first-touch surfaces · login, register, library-card scan"
+        >
+          <DCArtboard id="auth-desktop" label="Sign in · Desktop" width={1440} height={900}>
+            <ThemedFrame theme={t.theme}>
+              <SkeletonReveal key={'ad'+replayKey} enabled={t.skeletons} delay={60} variant="desktop">
+                <MemberAuth width={1440} height={900}/>
+              </SkeletonReveal>
+            </ThemedFrame>
+          </DCArtboard>
+          <DCArtboard id="auth-mobile" label="Sign in · iPhone" width={402} height={874}>
+            <ThemedFrame theme={t.theme}>
+              <SkeletonReveal key={'am'+replayKey} enabled={t.skeletons} delay={180} variant="mobile">
+                <MobileMemberAuth/>
+              </SkeletonReveal>
+            </ThemedFrame>
+          </DCArtboard>
+        </DCSection>
+
+        <DCSection
+          id="member"
+          title="Member experience"
+          subtitle="Public-facing surfaces · search, borrow, hold, fines, AI"
+        >
+          <DCArtboard id="m-desktop" label="Member portal · Desktop" width={1440} height={980}>
+            <ThemedFrame theme={t.theme}>
+              <SkeletonReveal key={'md'+replayKey} enabled={t.skeletons} delay={0} variant="desktop">
+                <MemberPortal width={1440} height={980}/>
+              </SkeletonReveal>
+            </ThemedFrame>
+          </DCArtboard>
+          <DCArtboard id="m-mobile" label="Member · iPhone" width={402} height={874}>
+            <ThemedFrame theme={t.theme}>
+              <SkeletonReveal key={'mm'+replayKey} enabled={t.skeletons} delay={120} variant="mobile">
+                <MobileMember/>
+              </SkeletonReveal>
+            </ThemedFrame>
+          </DCArtboard>
+        </DCSection>
+
+        <DCSection
+          id="librarian"
+          title="Librarian experience"
+          subtitle="Staff tools · circulation, queues, overdue, AI"
+        >
+          <DCArtboard id="l-auth" label="Staff sign-in · Desktop" width={1440} height={900}>
+            <ThemedFrame theme="dark">
+              <SkeletonReveal key={'la'+replayKey} enabled={t.skeletons} delay={200} variant="desktop">
+                <StaffAuth width={1440} height={900}/>
+              </SkeletonReveal>
+            </ThemedFrame>
+          </DCArtboard>
+          <DCArtboard id="l-auth-m" label="Staff sign-in · iPhone" width={402} height={874}>
+            <ThemedFrame theme="dark">
+              <SkeletonReveal key={'lam'+replayKey} enabled={t.skeletons} delay={320} variant="mobile">
+                <MobileStaffAuth/>
+              </SkeletonReveal>
+            </ThemedFrame>
+          </DCArtboard>
+          <DCArtboard id="l-desktop" label="Librarian dashboard · Desktop" width={1440} height={980}>
+            <ThemedFrame theme={t.librarianDark ? 'dark' : t.theme}>
+              <SkeletonReveal key={'ld'+replayKey} enabled={t.skeletons} delay={240} variant="desktop">
+                <LibrarianDashboard width={1440} height={980}/>
+              </SkeletonReveal>
+            </ThemedFrame>
+          </DCArtboard>
+          <DCArtboard id="l-mobile" label="Librarian · iPhone" width={402} height={874}>
+            <ThemedFrame theme={t.librarianDark ? 'dark' : t.theme}>
+              <SkeletonReveal key={'lm'+replayKey} enabled={t.skeletons} delay={360} variant="mobile">
+                <MobileLibrarian/>
+              </SkeletonReveal>
+            </ThemedFrame>
+          </DCArtboard>
+        </DCSection>
+      </DesignCanvas>
+
+      <TweaksPanel title="Tweaks">
+        <TweakSection label="Appearance">
+          <TweakRadio
+            label="Member theme" value={t.theme}
+            options={[{label:'Light', value:'light'}, {label:'Dark', value:'dark'}]}
+            onChange={v => setTweak('theme', v)}
+          />
+          <TweakToggle
+            label="Librarian dark" value={t.librarianDark}
+            onChange={v => setTweak('librarianDark', v)}
+          />
+          <TweakColor
+            label="Accent" value={t.accent} options={ACCENTS}
+            onChange={v => setTweak('accent', v)}
+          />
+        </TweakSection>
+        <TweakSection label="Layout">
+          <TweakRadio
+            label="Density" value={t.density}
+            options={[{label:'Comfy', value:'comfy'}, {label:'Compact', value:'compact'}]}
+            onChange={v => setTweak('density', v)}
+          />
+          <TweakToggle
+            label="Skeleton loaders" value={t.skeletons}
+            onChange={v => setTweak('skeletons', v)}
+          />
+          <TweakButton label="Replay loaders" onClick={replay}/>
+        </TweakSection>
+      </TweaksPanel>
+    </div>
+  );
+}
+
+// Per-artboard theme wrapper — scopes CSS variables to one card
+function ThemedFrame({ theme, children }) {
+  return (
+    <div
+      className={theme === 'dark' ? 'theme-dark' : ''}
+      style={{ width: '100%', height: '100%' }}
+    >
+      {children}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+
+<style>
+  /* Compact density adjustments — minor tweaks that ripple through cards */
+  [data-density="compact"] .athenaeum { letter-spacing: -0.008em; }
+  [data-density="compact"] .athenaeum h1.display { font-size: 90%; }
+</style>
+</body>
+</html>
